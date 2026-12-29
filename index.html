@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>حمزة للخدمات الإلكترونية - حاسبة التسعير وإدارة العمليات</title>
+
+    <!-- إعدادات PWA للتثبيت كتطبيق أندرويد -->
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="حمزة للخدمات الإلكترونية">
+    <meta name="theme-color" content="#0f172a">
+
+    <!-- أيقونة SVG مدمجة للتطبيق -->
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23059669'/%3E%3Cpath d='M96 42L52 68v56l44 26 44-26V68L96 42z' fill='none' stroke='%23ffffff' stroke-width='10' stroke-linejoin='round'/%3E%3Ctext x='96' y='112' font-family='Arial, sans-serif' font-size='56' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3E%D8%AD%3C/text%3E%3C/svg%3E">
+    <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='42' fill='%23059669'/%3E%3Ctext x='96' y='118' font-family='Arial, sans-serif' font-size='84' font-weight='bold' fill='%23ffffff' text-anchor='middle'%3E%D8%AD%3C/text%3E%3C/svg%3E">
+
+    <!-- Manifest ديناميكي عبر Data URL -->
+    <link rel="manifest" id="pwa-manifest" href='data:application/manifest+json,{"name":"%D8%AD%D9%85%D8%B2%D8%A9%20%D9%84%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA%20%D8%A7%D9%84%D8%A5%D9%84%D9%83%D8%AA%D8%B1%D9%88%D9%86%D9%8A%D8%A9","short_name":"%D8%AD%D9%85%D8%B2%D8%A9%20%D9%84%D9%84%D8%AE%D8%AF%D9%85%D8%A7%D8%AA","start_url":".","display":"standalone","background_color":"#020617","theme_color":"#059669","icons":[{"src":"data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 192 192%27%3E%3Crect width=%27192%27 height=%27192%27 rx=%2742%27 fill=%27%23059669%27/%3E%3Ctext x=%2796%27 y=%27118%27 font-family=%27Arial,sans-serif%27 font-size=%2784%27 font-weight=%27bold%27 fill=%27%23ffffff%27 text-anchor=%27middle%27%3E%D8%AD%3C/text%3E%3C/svg%3E","sizes":"192x192","type":"image/svg+xml"}]}'>
+
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+
+    <!-- خط Tajawal العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+
+    <style>
+        body {
+            font-family: 'Tajawal', 'Cairo', system-ui, -apple-system, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+        /* إخفاء أسهم حقول الأرقام */
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+        input[type=number] {
+            -moz-appearance: textfield;
+        }
+        .smooth {
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        @keyframes slideUp {
+            from { transform: translate(-50%, 100%); opacity: 0; }
+            to { transform: translate(-50%, 0); opacity: 1; }
+        }
+        .toast-show {
+            animation: slideUp 0.25s ease-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .modal-anim {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen flex flex-col items-center p-3 sm:p-5">
+
+    <main class="w-full max-w-md flex flex-col gap-4 pb-12">
+
+        <!-- 1. الهيدر الرئيسي وزر نهار / ليل -->
+        <header class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg flex items-center justify-between gap-2">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-11 h-11 shrink-0 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 flex items-center justify-center text-white font-black text-xl shadow-md shadow-emerald-900/40">
+                    ح
+                </div>
+                <div class="min-w-0">
+                    <h1 class="text-base sm:text-lg font-black text-white leading-tight truncate">حمزة للخدمات الإلكترونية</h1>
+                    <p class="text-[11px] font-medium text-emerald-400 mt-0.5 truncate">حاسبة التسعير وإدارة العمليات</p>
+                </div>
+            </div>
+
+            <!-- زر تبديل سريع نهار / ليل (+30 دج) -->
+            <button id="dayNightBtn" onclick="toggleNightMode()"
+                class="smooth shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold bg-amber-500/15 border-amber-500/40 text-amber-300 active:scale-95">
+                <span id="dayNightIcon" class="text-sm">☀️</span>
+                <span id="dayNightLabel">نهار</span>
+            </button>
+        </header>
+
+        <!-- شريط تنبيه عند تفعيل وضع الليل -->
+        <div id="nightBanner" class="hidden bg-indigo-950/80 border border-indigo-500/40 text-indigo-200 rounded-xl px-3 py-2 text-xs font-bold flex items-center justify-between">
+            <span>🌙 وضع الليل مفعل: تمت إضافة +30 دج تلقائياً على السعر والربح</span>
+            <button onclick="toggleNightMode()" class="text-[11px] underline text-indigo-300 hover:text-white">إيقاف</button>
+        </div>
+
+        <!-- 2. التبويبات الرئيسية -->
+        <section class="grid grid-cols-2 gap-2 bg-slate-900 p-1.5 rounded-2xl border border-slate-800">
+            <button id="tabFlexy" onclick="setServiceType('flexy')"
+                class="smooth py-3 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-emerald-600 text-white shadow-md shadow-emerald-900/40">
+                <span>📱</span>
+                <span>فليكسي وتعبئة إنترنت</span>
+            </button>
+            <button id="tabBills" onclick="setServiceType('bills')"
+                class="smooth py-3 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/70">
+                <span>🧾</span>
+                <span>فواتير كبيرة</span>
+            </button>
+        </section>
+
+        <!-- 3. بطاقة النتيجة الرئيسية -->
+        <section class="relative overflow-hidden bg-gradient-to-br from-emerald-900/80 via-slate-900 to-slate-900 border border-emerald-500/40 rounded-3xl p-5 shadow-2xl">
+            <div class="flex items-center justify-between gap-2 mb-1">
+                <span class="text-xs font-bold text-emerald-300">السعر النهائي المطلوب من الزبون</span>
+                <span id="appliedRateBadge" class="text-[11px] font-bold bg-slate-950/70 border border-emerald-500/30 text-emerald-300 px-2.5 py-0.5 rounded-full">
+                    النسبة: 20%
+                </span>
+            </div>
+
+            <div class="flex items-baseline gap-2 my-2">
+                <span id="finalPriceDisplay" class="text-5xl sm:text-6xl font-black text-white tracking-tight">1200</span>
+                <span class="text-xl font-bold text-emerald-400">دج</span>
+            </div>
+
+            <!-- تفاصيل الحساب -->
+            <div class="grid grid-cols-2 gap-2.5 mt-4 pt-4 border-t border-slate-700/60">
+                <div class="bg-slate-950/60 rounded-xl p-2.5 border border-slate-800">
+                    <div class="text-[11px] text-slate-400">المبلغ الأصلي</div>
+                    <div class="text-base font-bold text-slate-200 mt-0.5">
+                        <span id="originalAmountDisplay">1000</span> <span class="text-xs font-normal text-slate-400">دج</span>
+                    </div>
+                </div>
+                <div class="bg-emerald-950/50 rounded-xl p-2.5 border border-emerald-500/25">
+                    <div class="text-[11px] text-emerald-300">
+                        العمولة الصافية <span id="nightFeeNote" class="hidden text-indigo-300 font-bold">(+30 ليل)</span>
+                    </div>
+                    <div class="text-base font-extrabold text-emerald-400 mt-0.5">
+                        +<span id="profitDisplay">200</span> <span class="text-xs font-normal text-emerald-300/80">دج</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- أزرار الإجراءات: نسخ رسالة واتساب + حفظ العملية -->
+            <div class="grid grid-cols-2 gap-2.5 mt-4">
+                <button onclick="copyQuoteMessage()"
+                    class="bg-emerald-500 hover:bg-emerald-400 active:scale-[0.98] smooth text-slate-950 font-extrabold py-3 rounded-xl flex items-center justify-center gap-1.5 shadow-lg text-xs sm:text-sm">
+                    <span>📋</span>
+                    <span>نسخ رسالة للزبون</span>
+                </button>
+                <button onclick="openSaveModal()"
+                    class="bg-sky-500 hover:bg-sky-400 active:scale-[0.98] smooth text-slate-950 font-extrabold py-3 rounded-xl flex items-center justify-center gap-1.5 shadow-lg text-xs sm:text-sm">
+                    <span>💾</span>
+                    <span>حفظ العملية</span>
+                </button>
+            </div>
+
+            <!-- زر وضع الزبون (إضافة فقط بدون تغيير الواجهة الأصلية) -->
+            <button type="button" onclick="openCustomerMode()"
+                class="w-full mt-2.5 bg-slate-950/70 hover:bg-slate-900 border border-emerald-500/35 text-emerald-300 font-extrabold py-2.5 rounded-xl flex items-center justify-center gap-1.5 text-xs sm:text-sm smooth active:scale-[0.98]">
+                <span>👁️</span>
+                <span>وضع الزبون (عرض السعر فقط)</span>
+            </button>
+        </section>
+
+        <!-- 4. إدخال المبلغ والأزرار السريعة -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 flex flex-col gap-4">
+            <!-- اختيار المشغل (فليكسي عادي أو إيدوم) -->
+            <div id="subServiceSelector" class="grid grid-cols-2 gap-2 bg-slate-950 p-1 rounded-xl border border-slate-800">
+                <button type="button" id="subFlexyBtn" onclick="setSubService('flexy_normal')"
+                    class="smooth py-2.5 px-2 rounded-lg text-xs font-bold bg-emerald-600 text-white leading-tight">
+                    فليكسي عادي
+                    <span class="block text-[10px] font-normal text-emerald-100/90 mt-0.5">موبيليس / جيزي / أوريدو</span>
+                </button>
+                <button type="button" id="subIdoomBtn" onclick="setSubService('idoom')"
+                    class="smooth py-2.5 px-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white leading-tight">
+                    إيدوم (Idoom)
+                    <span class="block text-[10px] font-normal text-slate-500 mt-0.5">4G / ADSL / Fibre</span>
+                </button>
+            </div>
+
+            <!-- حقل المبلغ -->
+            <div>
+                <div class="flex items-center justify-between mb-2">
+                    <label for="amountInput" class="text-xs font-bold text-slate-300">أدخل المبلغ المطلوب (دج)</label>
+                    <button onclick="clearAmount()" class="text-[11px] font-bold text-rose-400 hover:text-rose-300 px-2.5 py-0.5 rounded-lg bg-rose-500/10">
+                        مسح
+                    </button>
+                </div>
+                <div class="relative flex items-center">
+                    <input type="number" id="amountInput" inputmode="numeric" placeholder="مثال: 1000" value="1000"
+                        oninput="calculate()"
+                        class="w-full bg-slate-950 border-2 border-slate-700 focus:border-emerald-500 rounded-xl py-3 pr-4 pl-14 text-2xl font-extrabold text-white outline-none smooth">
+                    <span class="absolute left-4 text-sm font-bold text-slate-500">دج</span>
+                </div>
+            </div>
+
+            <!-- عمولة الفواتير الثابتة (تظهر في تبويب الفواتير فقط) -->
+            <div id="billCommissionBox" class="hidden bg-amber-500/10 border border-amber-500/30 rounded-xl p-3">
+                <div class="flex items-center justify-between gap-3">
+                    <div>
+                        <div class="text-xs font-bold text-amber-300">عمولة الفاتورة الثابتة</div>
+                        <div class="text-[11px] text-amber-200/70">الافتراضي 500 دج (قابلة للتعديل)</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 w-28">
+                        <input type="number" id="fixedBillFee" inputmode="numeric" value="500" oninput="calculate()"
+                            class="w-full bg-slate-950 border border-amber-500/50 rounded-lg py-1.5 px-2 text-center font-bold text-amber-300 outline-none">
+                        <span class="text-xs text-amber-300 font-bold">دج</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- الأزرار السريعة للمبالغ -->
+            <div id="quickAmountsSection">
+                <div class="text-xs font-bold text-slate-400 mb-2">اختيار سريع بلمسة واحدة:</div>
+                <div class="grid grid-cols-4 gap-2">
+                    <button onclick="setQuickAmount(100)" class="quick-btn bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold py-2.5 rounded-xl border border-slate-700 text-sm smooth">100</button>
+                    <button onclick="setQuickAmount(150)" class="quick-btn bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold py-2.5 rounded-xl border border-slate-700 text-sm smooth">150</button>
+                    <button onclick="setQuickAmount(200)" class="quick-btn bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold py-2.5 rounded-xl border border-slate-700 text-sm smooth">200</button>
+                    <button onclick="setQuickAmount(300)" class="quick-btn bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold py-2.5 rounded-xl border border-slate-700 text-sm smooth">300</button>
+                    <button onclick="setQuickAmount(400)" class="quick-btn bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold py-2.5 rounded-xl border border-slate-700 text-sm smooth">400</button>
+                    <button onclick="setQuickAmount(500)" class="quick-btn bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold py-2.5 rounded-xl border border-slate-700 text-sm smooth">500</button>
+                    <button onclick="setQuickAmount(700)" class="quick-btn bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold py-2.5 rounded-xl border border-slate-700 text-sm smooth">700</button>
+                    <button onclick="setQuickAmount(800)" class="quick-btn bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold py-2.5 rounded-xl border border-slate-700 text-sm smooth">800</button>
+                    <button onclick="setQuickAmount(1000)" class="quick-btn bg-emerald-600/30 border-emerald-500 text-emerald-200 font-bold py-2.5 rounded-xl border text-sm smooth">1000</button>
+                    <button onclick="setQuickAmount(1200)" class="quick-btn bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold py-2.5 rounded-xl border border-slate-700 text-sm smooth">1200</button>
+                    <button onclick="setQuickAmount(1500)" class="quick-btn bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold py-2.5 rounded-xl border border-slate-700 text-sm smooth">1500</button>
+                    <button onclick="setQuickAmount(2000)" class="quick-btn bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold py-2.5 rounded-xl border border-slate-700 text-sm smooth">2000</button>
+                </div>
+            </div>
+
+            <!-- مفتاح التقريب لأقرب 10 دج وزر دليل الأسعار -->
+            <div class="flex flex-col gap-3 pt-3 border-t border-slate-800">
+                <label class="flex items-center justify-between cursor-pointer select-none">
+                    <span class="text-xs font-medium text-slate-300">تقريب السعر لأقرب 10 دج (لتسهيل الصرف)</span>
+                    <div class="relative">
+                        <input type="checkbox" id="roundToggle" checked onchange="calculate()" class="sr-only peer">
+                        <div class="w-10 h-5 bg-slate-700 rounded-full peer peer-checked:after:-translate-x-5 peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:right-[2px] after:bg-white after:rounded-full after:h-4 after:w-4 after:transition-all peer-checked:bg-emerald-500"></div>
+                    </div>
+                </label>
+
+                <button onclick="openPriceGuide()"
+                    class="w-full py-2.5 px-3 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-bold text-amber-300 flex items-center justify-center gap-2 smooth">
+                    <span>📸</span>
+                    <span>دليل الأسعار للزبائن (جاهز للقطة شاشة)</span>
+                </button>
+            </div>
+        </section>
+
+        <!-- 5. سجل العمليات والملخص المالي (يعمل بدون إنترنت) -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg flex flex-col gap-3">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">📊</span>
+                    <h2 class="text-sm font-extrabold text-white">سجل العمليات والأرباح</h2>
+                </div>
+                <span class="text-[10px] font-bold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 px-2 py-0.5 rounded-full">
+                    بدون إنترنت
+                </span>
+            </div>
+
+            <!-- 3 بطاقات الملخص المالي -->
+            <div class="grid grid-cols-3 gap-2">
+                <div class="bg-slate-950 border border-slate-800 rounded-xl p-2.5 text-center">
+                    <div class="text-[10px] text-slate-400 font-bold">إجمالي المبيعات</div>
+                    <div class="text-sm font-black text-white mt-1"><span id="sumSales">0</span> <span class="text-[10px] font-normal text-slate-400">دج</span></div>
+                </div>
+                <div class="bg-emerald-950/40 border border-emerald-500/30 rounded-xl p-2.5 text-center">
+                    <div class="text-[10px] text-emerald-300 font-bold">صافي الأرباح</div>
+                    <div class="text-sm font-black text-emerald-400 mt-1"><span id="sumProfit">0</span> <span class="text-[10px] font-normal text-emerald-300">دج</span></div>
+                </div>
+                <div class="bg-rose-950/40 border border-rose-500/30 rounded-xl p-2.5 text-center">
+                    <div class="text-[10px] text-rose-300 font-bold">الديون (كريدي)</div>
+                    <div class="text-sm font-black text-rose-400 mt-1"><span id="sumDebts">0</span> <span class="text-[10px] font-normal text-rose-300">دج</span></div>
+                </div>
+            </div>
+
+            <!-- قائمة العمليات المحفوظة -->
+            <div id="recordsList" class="flex flex-col gap-2 max-h-96 overflow-y-auto pr-0.5">
+                <!-- يتم ملؤها عبر JavaScript -->
+            </div>
+        </section>
+
+        <!-- 6. روابط الشحن السريع بالبطاقة الذهبية -->
+        <section class="bg-slate-900 border border-slate-800 rounded-2xl p-4 shadow-lg">
+            <div class="flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <span class="text-lg">💳</span>
+                    <h2 class="text-sm font-bold text-white">روابط الشحن السريع (البطاقة الذهبية)</h2>
+                </div>
+                <span class="text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded-full">
+                    Edahabia
+                </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-2.5">
+                <a href="https://paiement.at.dz/AR/?p=internet_recharge&pr=4g" target="_blank" rel="noopener noreferrer"
+                   class="group flex flex-col justify-between bg-blue-600/15 hover:bg-blue-600/25 border border-blue-500/40 rounded-xl p-3 smooth active:scale-95">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-8 h-8 rounded-lg bg-blue-600 text-white flex items-center justify-center text-xs font-black">AT</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-xs font-extrabold text-blue-200">اتصالات الجزائر</div>
+                        <div class="text-[10px] text-blue-300/80 mt-0.5">إيدوم 4G</div>
+                    </div>
+                </a>
+
+                <a href="https://e-paiement.mobilis.dz/" target="_blank" rel="noopener noreferrer"
+                   class="group flex flex-col justify-between bg-emerald-600/15 hover:bg-emerald-600/25 border border-emerald-500/40 rounded-xl p-3 smooth active:scale-95">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-8 h-8 rounded-lg bg-emerald-600 text-white flex items-center justify-center text-xs font-black">M</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-emerald-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-xs font-extrabold text-emerald-200">موبيليس</div>
+                        <div class="text-[10px] text-emerald-300/80 mt-0.5">Mobilis E-Paiement</div>
+                    </div>
+                </a>
+
+                <a href="https://moncompte.djezzy.dz/fr/guest/recharge" target="_blank" rel="noopener noreferrer"
+                   class="group flex flex-col justify-between bg-rose-600/15 hover:bg-rose-600/25 border border-rose-500/40 rounded-xl p-3 smooth active:scale-95">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center text-xs font-black">DZ</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-xs font-extrabold text-rose-200">جيزي</div>
+                        <div class="text-[10px] text-rose-300/80 mt-0.5">Djezzy Recharge</div>
+                    </div>
+                </a>
+
+                <a href="https://my.ooredoo.dz/" target="_blank" rel="noopener noreferrer"
+                   class="group flex flex-col justify-between bg-red-600/15 hover:bg-red-600/25 border border-red-500/40 rounded-xl p-3 smooth active:scale-95">
+                    <div class="flex items-center justify-between mb-2">
+                        <span class="w-8 h-8 rounded-lg bg-red-600 text-white flex items-center justify-center text-xs font-black">OO</span>
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-red-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14" />
+                        </svg>
+                    </div>
+                    <div>
+                        <div class="text-xs font-extrabold text-red-200">أوريدو</div>
+                        <div class="text-[10px] text-red-300/80 mt-0.5">My Ooredoo</div>
+                    </div>
+                </a>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- شاشة وضع الزبون (إضافة فقط: تعرض السعر النهائي فقط وتخفي الأرباح والديون) -->
+    <div id="customerModeModal" class="hidden fixed inset-0 bg-slate-950/95 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="modal-anim bg-slate-900 border-2 border-emerald-500/50 rounded-3xl w-full max-w-sm p-6 shadow-2xl text-center flex flex-col gap-4">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <span class="text-sm font-black text-white">حمزة للخدمات الإلكترونية</span>
+                <span id="cmServiceBadge" class="text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 px-3 py-1 rounded-full">فليكسي عادي</span>
+            </div>
+
+            <div class="py-4">
+                <div class="text-xs font-bold text-slate-400 mb-2">المبلغ المطلوب للدفع</div>
+                <div class="flex items-baseline justify-center gap-2">
+                    <span id="cmFinalPrice" class="text-6xl font-black text-emerald-400 tracking-tight">1200</span>
+                    <span class="text-2xl font-bold text-emerald-300">دج</span>
+                </div>
+                <div id="cmNote" class="text-xs text-slate-300 mt-3">المبلغ الأصلي: 1000 دج</div>
+            </div>
+
+            <div class="grid grid-cols-1 gap-2.5">
+                <button type="button" onclick="copyQuoteMessage()"
+                    class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl text-sm smooth">
+                    📋 نسخ رسالة للزبون
+                </button>
+                <button type="button" onclick="closeCustomerMode()"
+                    class="w-full bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold py-3 rounded-xl text-sm smooth">
+                    خروج من وضع الزبون
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة حفظ العملية (Modal) -->
+    <div id="saveModal" class="hidden fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4">
+        <div class="modal-anim bg-slate-900 border border-slate-700 rounded-3xl w-full max-w-sm p-5 shadow-2xl flex flex-col gap-3">
+            <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+                <h3 class="text-base font-black text-white">💾 حفظ عملية جديدة</h3>
+                <button onclick="closeSaveModal()" class="text-slate-400 hover:text-white text-xl font-bold px-2">×</button>
+            </div>
+
+            <div class="bg-slate-950 rounded-xl p-3 border border-slate-800 text-xs flex justify-between items-center">
+                <div>
+                    <div id="modalServiceLabel" class="font-bold text-emerald-400">تعبئة فليكسي</div>
+                    <div class="text-slate-400 mt-0.5">المبلغ الأصلي: <span id="modalOriginal">1000</span> دج</div>
+                </div>
+                <div class="text-left">
+                    <div class="text-base font-black text-white"><span id="modalTotal">1200</span> دج</div>
+                    <div class="text-emerald-400 font-bold">ربح: +<span id="modalProfit">200</span> دج</div>
+                </div>
+            </div>
+
+            <div class="flex flex-col gap-2.5">
+                <div>
+                    <label class="text-xs font-bold text-slate-300 mb-1 block">اسم الزبون</label>
+                    <input type="text" id="customerName" placeholder="مثال: أحمد بن علي"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-300 mb-1 block">رقم الهاتف (اختياري)</label>
+                    <input type="tel" id="customerPhone" placeholder="مثال: 0661234567"
+                        class="w-full bg-slate-950 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-sm text-white outline-none">
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-300 mb-1 block">حالة الدفع</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="statusPaidBtn" onclick="setPaymentStatus('paid')"
+                            class="py-2.5 rounded-xl text-xs font-bold border bg-emerald-600 border-emerald-500 text-white smooth">
+                            ✅ تم الدفع
+                        </button>
+                        <button type="button" id="statusDebtBtn" onclick="setPaymentStatus('debt')"
+                            class="py-2.5 rounded-xl text-xs font-bold border bg-slate-950 border-slate-700 text-slate-400 smooth">
+                            ⏳ دين (كريدي)
+                        </button>
+                    </div>
+                </div>
+                <div>
+                    <label class="text-xs font-bold text-slate-300 mb-1 block">صورة وثيقة الدفع / الوصل (اختياري)</label>
+                    <input type="file" id="receiptInput" accept="image/*" onchange="handleReceiptUpload(event)"
+                        class="w-full text-xs text-slate-400 file:ml-2 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slate-800 file:text-emerald-400 hover:file:bg-slate-700">
+                    <div id="receiptPreviewBox" class="hidden mt-2 flex items-center gap-2 bg-slate-950 p-2 rounded-lg border border-slate-800">
+                        <img id="receiptPreviewImg" src="" alt="معاينة الوصل" class="w-12 h-12 object-cover rounded-lg">
+                        <span class="text-[11px] text-emerald-400 font-bold">تم ضغط الصورة وجاهزة للحفظ</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex gap-2 mt-2">
+                <button onclick="saveTransaction()" class="flex-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-3 rounded-xl text-sm smooth">
+                    حفظ في السجل
+                </button>
+                <button onclick="closeSaveModal()" class="px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 rounded-xl text-sm smooth">
+                    إلغاء
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- نافذة عرض صورة الوصل -->
+    <div id="imageViewerModal" class="hidden fixed inset-0 bg-black/90 z-50 flex flex-col items-center justify-center p-4" onclick="closeImageViewer()">
+        <img id="fullReceiptImg" src="" alt="وثيقة الدفع" class="max-w-full max-h-[80vh] rounded-2xl border border-slate-700 shadow-2xl">
+        <button class="mt-4 bg-slate-800 text-white font-bold px-6 py-2.5 rounded-xl text-sm border border-slate-600">
+            إغلاق الصورة
+        </button>
+    </div>
+
+    <!-- نافذة دليل الأسعار السريع للزبائن (جاهز للقطة شاشة) -->
+    <div id="priceGuideModal" class="hidden fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+        <div class="modal-anim bg-gradient-to-b from-slate-900 to-slate-950 border-2 border-emerald-500/50 rounded-3xl w-full max-w-sm p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
+            <div class="text-center border-b border-slate-800 pb-3 mb-3">
+                <div class="inline-flex w-12 h-12 rounded-2xl bg-emerald-500 text-slate-950 font-black text-2xl items-center justify-center mb-2 shadow-lg">ح</div>
+                <h3 class="text-lg font-black text-white">حمزة للخدمات الإلكترونية</h3>
+                <p class="text-xs font-bold text-emerald-400">قائمة أسعار التعبئة والفواتير المعتمدة</p>
+            </div>
+
+            <div class="grid grid-cols-2 gap-1.5 text-xs mb-3">
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 flex justify-between"><span>100 دج</span><span class="font-bold text-emerald-400">150 دج</span></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 flex justify-between"><span>150 دج</span><span class="font-bold text-emerald-400">200 دج</span></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 flex justify-between"><span>200 دج</span><span class="font-bold text-emerald-400">250 دج</span></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 flex justify-between"><span>300 دج</span><span class="font-bold text-emerald-400">380 دج</span></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 flex justify-between"><span>400 دج</span><span class="font-bold text-emerald-400">500 دج</span></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 flex justify-between"><span>500 دج</span><span class="font-bold text-emerald-400">600 دج</span></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 flex justify-between"><span>700 دج</span><span class="font-bold text-emerald-400">840 دج</span></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 flex justify-between"><span>800 دج</span><span class="font-bold text-emerald-400">960 دج</span></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 flex justify-between"><span>1000 دج</span><span class="font-bold text-emerald-400">1200 دج</span></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 flex justify-between"><span>1200 دج</span><span class="font-bold text-emerald-400">1440 دج</span></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 flex justify-between"><span>1500 دج</span><span class="font-bold text-emerald-400">1800 دج</span></div>
+                <div class="bg-slate-900 border border-slate-800 rounded-lg px-2.5 py-2 flex justify-between"><span>2000 دج</span><span class="font-bold text-emerald-400">2400 دج</span></div>
+            </div>
+
+            <div class="space-y-1.5 text-xs mb-4">
+                <div class="bg-sky-500/15 border border-sky-500/40 rounded-xl px-3 py-2 flex justify-between items-center">
+                    <span class="font-bold text-sky-300">🌐 إيدوم (500 دج)</span>
+                    <span class="font-black text-sky-200">650 دج</span>
+                </div>
+                <div class="bg-amber-500/15 border border-amber-500/40 rounded-xl px-3 py-2 flex justify-between items-center">
+                    <span class="font-bold text-amber-300">🧾 الفواتير الكبيرة</span>
+                    <span class="font-black text-amber-200">+500 دج ثابتة</span>
+                </div>
+                <div class="bg-indigo-500/15 border border-indigo-500/40 rounded-xl px-3 py-2 flex justify-between items-center">
+                    <span class="font-bold text-indigo-300">🌙 خدمة الليل / الطوارئ</span>
+                    <span class="font-black text-indigo-200">+30 دج</span>
+                </div>
+            </div>
+
+            <div class="text-[11px] text-slate-300 bg-slate-900/80 rounded-xl p-2.5 text-center border border-slate-800 mb-3">
+                📌 <strong>ملاحظة:</strong> الدفع نقداً مسبقاً قبل تنفيذ عملية الشحن. شكراً لثقتكم!
+            </div>
+
+            <button onclick="closePriceGuide()" class="w-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black py-2.5 rounded-xl text-sm">
+                إغلاق
+            </button>
+        </div>
+    </div>
+
+    <!-- إشعار منبثق (Toast) -->
+    <div id="toast" class="hidden fixed bottom-6 left-1/2 -translate-x-1/2 bg-emerald-500 text-slate-950 font-extrabold text-xs sm:text-sm px-5 py-3 rounded-2xl shadow-2xl z-50 whitespace-nowrap">
+        تم بنجاح!
+    </div>
+
+    <script>
+        const STORAGE_KEY = 'hamza_services_records_v1';
+        let currentService = 'flexy'; // 'flexy' | 'bills'
+        let subService = 'flexy_normal'; // 'flexy_normal' | 'idoom'
+        let isNightMode = false;
+        let paymentStatus = 'paid'; // 'paid' | 'debt'
+        let compressedReceiptBase64 = '';
+        let lastCalc = { original: 1000, profit: 200, total: 1200, rateText: 'النسبة: 20%', label: 'فليكسي عادي' };
+
+        /** فتح / إغلاق وضع الزبون */
+        function openCustomerMode() {
+            if (lastCalc.original <= 0) {
+                showToast('أدخل المبلغ أولاً');
+                return;
+            }
+            document.getElementById('cmServiceBadge').innerText = lastCalc.label || 'خدمة';
+            document.getElementById('cmFinalPrice').innerText = Number(lastCalc.total || 0).toLocaleString('en-US');
+            const nightNote = isNightMode ? ' • يشمل +30 دج خدمة الليل 🌙' : '';
+            document.getElementById('cmNote').innerText = `المبلغ الأصلي: ${Number(lastCalc.original || 0).toLocaleString('en-US')} دج${nightNote}`;
+            document.getElementById('customerModeModal').classList.remove('hidden');
+        }
+
+        function closeCustomerMode() {
+            document.getElementById('customerModeModal').classList.add('hidden');
+        }
+
+        /** تبديل وضع نهار / ليل (+30 دج) */
+        function toggleNightMode() {
+            isNightMode = !isNightMode;
+            const btn = document.getElementById('dayNightBtn');
+            const icon = document.getElementById('dayNightIcon');
+            const label = document.getElementById('dayNightLabel');
+            const banner = document.getElementById('nightBanner');
+            const nightNote = document.getElementById('nightFeeNote');
+
+            if (isNightMode) {
+                btn.className = "smooth shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold bg-indigo-600/30 border-indigo-400 text-indigo-200 active:scale-95";
+                icon.innerText = '🌙';
+                label.innerText = 'ليل +30';
+                banner.classList.remove('hidden');
+                nightNote.classList.remove('hidden');
+            } else {
+                btn.className = "smooth shrink-0 flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold bg-amber-500/15 border-amber-500/40 text-amber-300 active:scale-95";
+                icon.innerText = '☀️';
+                label.innerText = 'نهار';
+                banner.classList.add('hidden');
+                nightNote.classList.add('hidden');
+            }
+            calculate();
+        }
+
+        /** التبديل بين فليكسي وإيدوم */
+        function setSubService(type) {
+            subService = type;
+            const btnFlexy = document.getElementById('subFlexyBtn');
+            const btnIdoom = document.getElementById('subIdoomBtn');
+            if (type === 'flexy_normal') {
+                btnFlexy.className = "smooth py-2.5 px-2 rounded-lg text-xs font-bold bg-emerald-600 text-white leading-tight";
+                btnFlexy.querySelector('span').className = "block text-[10px] font-normal text-emerald-100/90 mt-0.5";
+                btnIdoom.className = "smooth py-2.5 px-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white leading-tight";
+                btnIdoom.querySelector('span').className = "block text-[10px] font-normal text-slate-500 mt-0.5";
+            } else {
+                btnIdoom.className = "smooth py-2.5 px-2 rounded-lg text-xs font-bold bg-sky-600 text-white leading-tight";
+                btnIdoom.querySelector('span').className = "block text-[10px] font-normal text-sky-100/90 mt-0.5";
+                btnFlexy.className = "smooth py-2.5 px-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white leading-tight";
+                btnFlexy.querySelector('span').className = "block text-[10px] font-normal text-slate-500 mt-0.5";
+            }
+            calculate();
+        }
+
+        /** التبديل بين فليكسي/إنترنت وبين الفواتير الكبيرة */
+        function setServiceType(type) {
+            currentService = type;
+            const tabFlexy = document.getElementById('tabFlexy');
+            const tabBills = document.getElementById('tabBills');
+            const billBox = document.getElementById('billCommissionBox');
+            const quickSection = document.getElementById('quickAmountsSection');
+            const subSelector = document.getElementById('subServiceSelector');
+            const amountInput = document.getElementById('amountInput');
+
+            if (type === 'flexy') {
+                tabFlexy.className = "smooth py-3 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-emerald-600 text-white shadow-md shadow-emerald-900/40";
+                tabBills.className = "smooth py-3 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/70";
+                billBox.classList.add('hidden');
+                quickSection.classList.remove('hidden');
+                subSelector.classList.remove('hidden');
+                if (Number(amountInput.value) === 6000) amountInput.value = 1000;
+            } else {
+                tabBills.className = "smooth py-3 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 bg-amber-600 text-white shadow-md shadow-amber-900/40";
+                tabFlexy.className = "smooth py-3 px-2 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-1.5 text-slate-400 hover:text-white hover:bg-slate-800/70";
+                billBox.classList.remove('hidden');
+                quickSection.classList.add('hidden');
+                subSelector.classList.add('hidden');
+                if (Number(amountInput.value) <= 2000) amountInput.value = 6000;
+            }
+            calculate();
+        }
+
+        function setQuickAmount(val) {
+            document.getElementById('amountInput').value = val;
+            document.querySelectorAll('.quick-btn').forEach(btn => {
+                if (Number(btn.innerText) === val) {
+                    btn.className = "quick-btn bg-emerald-600/30 border-emerald-500 text-emerald-200 font-bold py-2.5 rounded-xl border text-sm smooth";
+                } else {
+                    btn.className = "quick-btn bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold py-2.5 rounded-xl border border-slate-700 text-sm smooth";
+                }
+            });
+            calculate();
+        }
+
+        function clearAmount() {
+            const input = document.getElementById('amountInput');
+            input.value = '';
+            input.focus();
+            document.querySelectorAll('.quick-btn').forEach(btn => {
+                btn.className = "quick-btn bg-slate-800 hover:bg-slate-700 active:scale-95 text-white font-bold py-2.5 rounded-xl border border-slate-700 text-sm smooth";
+            });
+            calculate();
+        }
+
+        /** دالة الحساب الرئيسية */
+        function calculate() {
+            const rawVal = parseFloat(document.getElementById('amountInput').value);
+            const amount = isNaN(rawVal) || rawVal < 0 ? 0 : rawVal;
+            const shouldRound = document.getElementById('roundToggle').checked;
+            const nightFee = isNightMode ? 30 : 0;
+
+            if (amount === 0) {
+                updateCalcUI(0, 0, 0, '—');
+                lastCalc = { original: 0, profit: 0, total: 0, rateText: '—', label: '' };
+                return;
+            }
+
+            let commission = 0;
+            let rateText = '';
+            let serviceLabel = '';
+
+            if (currentService === 'bills') {
+                const fixedFee = parseFloat(document.getElementById('fixedBillFee').value);
+                commission = isNaN(fixedFee) || fixedFee < 0 ? 500 : fixedFee;
+                rateText = 'عمولة ثابتة';
+                serviceLabel = 'تسديد فاتورة';
+            } else if (subService === 'idoom' && amount === 500) {
+                commission = 150;
+                rateText = 'سعر خاص لإيدوم 500 دج';
+                serviceLabel = 'إيدوم (Idoom)';
+            } else {
+                serviceLabel = subService === 'idoom' ? 'إيدوم (Idoom)' : 'فليكسي عادي';
+                let rate = 15;
+                if (amount < 140) rate = 50;
+                else if (amount < 200) rate = 33;
+                else if (amount < 500) rate = 25;
+                else if (amount <= 2000) rate = 20;
+                else rate = 15;
+
+                commission = amount * (rate / 100);
+                rateText = `النسبة: ${rate}%`;
+            }
+
+            let total = amount + commission;
+            if (shouldRound && currentService === 'flexy') {
+                total = Math.round(total / 10) * 10;
+                commission = total - amount;
+            } else {
+                total = Math.round(total);
+                commission = Math.round(commission);
+            }
+
+            // إضافة عمولة الليل (+30 دج) تلقائياً
+            total += nightFee;
+            commission += nightFee;
+
+            lastCalc = { original: amount, profit: commission, total, rateText, label: serviceLabel };
+            updateCalcUI(amount, commission, total, rateText);
+        }
+
+        function updateCalcUI(original, profit, total, rateText) {
+            document.getElementById('originalAmountDisplay').innerText = original.toLocaleString('en-US');
+            document.getElementById('profitDisplay').innerText = profit.toLocaleString('en-US');
+            document.getElementById('finalPriceDisplay').innerText = total.toLocaleString('en-US');
+            document.getElementById('appliedRateBadge').innerText = rateText;
+        }
+
+        /** نسخ رسالة واتساب للزبون */
+        function copyQuoteMessage() {
+            if (lastCalc.original <= 0) {
+                showToast('أدخل المبلغ أولاً');
+                return;
+            }
+            const nightLine = isNightMode ? '\n(السعر يشمل +30 دج خدمة الليل 🌙)' : '';
+            const msg = `📌 *حمزة للخدمات الإلكترونية*\nالسلام عليكم، سعر ${lastCalc.label} بقيمة ${lastCalc.original} دج هو: *${lastCalc.total} دج*.${nightLine}\nالدفع نقداً قبل التنفيذ. شكراً لثقتكم!`;
+
+            const ta = document.createElement('textarea');
+            ta.value = msg;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            try {
+                document.execCommand('copy');
+                showToast('✅ تم نسخ رسالة السعر للزبون!');
+            } catch (e) {
+                showToast('تعذر النسخ تلقائياً');
+            }
+            document.body.removeChild(ta);
+        }
+
+        /** نافذة حفظ العملية */
+        function openSaveModal() {
+            if (lastCalc.original <= 0) {
+                showToast('أدخل المبلغ أولاً قبل الحفظ');
+                return;
+            }
+            document.getElementById('modalServiceLabel').innerText = lastCalc.label + (isNightMode ? ' (ليل 🌙)' : '');
+            document.getElementById('modalOriginal').innerText = lastCalc.original;
+            document.getElementById('modalTotal').innerText = lastCalc.total;
+            document.getElementById('modalProfit').innerText = lastCalc.profit;
+            document.getElementById('customerName').value = '';
+            document.getElementById('customerPhone').value = '';
+            document.getElementById('receiptInput').value = '';
+            document.getElementById('receiptPreviewBox').classList.add('hidden');
+            compressedReceiptBase64 = '';
+            setPaymentStatus('paid');
+            document.getElementById('saveModal').classList.remove('hidden');
+        }
+
+        function closeSaveModal() {
+            document.getElementById('saveModal').classList.add('hidden');
+        }
+
+        function setPaymentStatus(status) {
+            paymentStatus = status;
+            const paidBtn = document.getElementById('statusPaidBtn');
+            const debtBtn = document.getElementById('statusDebtBtn');
+            if (status === 'paid') {
+                paidBtn.className = "py-2.5 rounded-xl text-xs font-bold border bg-emerald-600 border-emerald-500 text-white smooth";
+                debtBtn.className = "py-2.5 rounded-xl text-xs font-bold border bg-slate-950 border-slate-700 text-slate-400 smooth";
+            } else {
+                debtBtn.className = "py-2.5 rounded-xl text-xs font-bold border bg-rose-600 border-rose-500 text-white smooth";
+                paidBtn.className = "py-2.5 rounded-xl text-xs font-bold border bg-slate-950 border-slate-700 text-slate-400 smooth";
+            }
+        }
+
+        /** ضغط صورة الوصل عبر Canvas قبل الحفظ في localStorage */
+        function handleReceiptUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    const canvas = document.createElement('canvas');
+                    const maxDim = 600;
+                    let w = img.width;
+                    let h = img.height;
+                    if (w > maxDim || h > maxDim) {
+                        if (w > h) { h = Math.round(h * maxDim / w); w = maxDim; }
+                        else { w = Math.round(w * maxDim / h); h = maxDim; }
+                    }
+                    canvas.width = w;
+                    canvas.height = h;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, w, h);
+                    compressedReceiptBase64 = canvas.toDataURL('image/jpeg', 0.6);
+                    document.getElementById('receiptPreviewImg').src = compressedReceiptBase64;
+                    document.getElementById('receiptPreviewBox').classList.remove('hidden');
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function getRecords() {
+            try {
+                return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+            } catch {
+                return [];
+            }
+        }
+
+        function saveRecords(records) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+                return true;
+            } catch {
+                showToast('⚠️ ذاكرة الهاتف ممتلئة، احذف بعض الصور القديمة');
+                return false;
+            }
+        }
+
+        function saveTransaction() {
+            const name = document.getElementById('customerName').value.trim() || 'زبون بدون اسم';
+            const phone = document.getElementById('customerPhone').value.trim();
+            const now = new Date();
+            const dateStr = now.toLocaleDateString('ar-DZ') + ' - ' + now.toLocaleTimeString('ar-DZ', { hour: '2-digit', minute: '2-digit' });
+
+            const newRecord = {
+                id: Date.now(),
+                date: dateStr,
+                service: lastCalc.label + (isNightMode ? ' (ليل)' : ''),
+                customer: name,
+                phone: phone,
+                original: lastCalc.original,
+                total: lastCalc.total,
+                profit: lastCalc.profit,
+                status: paymentStatus,
+                receipt: compressedReceiptBase64
+            };
+
+            const records = getRecords();
+            records.unshift(newRecord);
+            if (saveRecords(records)) {
+                closeSaveModal();
+                renderRecords();
+                showToast('💾 تم حفظ العملية بنجاح!');
+            }
+        }
+
+        function toggleRecordStatus(id) {
+            const records = getRecords();
+            const idx = records.findIndex(r => r.id === id);
+            if (idx !== -1) {
+                records[idx].status = records[idx].status === 'paid' ? 'debt' : 'paid';
+                saveRecords(records);
+                renderRecords();
+                showToast('تم تحديث حالة الدفع');
+            }
+        }
+
+        function deleteRecord(id) {
+            const records = getRecords().filter(r => r.id !== id);
+            saveRecords(records);
+            renderRecords();
+            showToast('🗑️ تم حذف العملية');
+        }
+
+        function viewReceipt(id) {
+            const rec = getRecords().find(r => r.id === id);
+            if (rec && rec.receipt) {
+                document.getElementById('fullReceiptImg').src = rec.receipt;
+                document.getElementById('imageViewerModal').classList.remove('hidden');
+            }
+        }
+
+        function closeImageViewer() {
+            document.getElementById('imageViewerModal').classList.add('hidden');
+        }
+
+        /** عرض السجل وتحديث الملخص المالي */
+        function renderRecords() {
+            const records = getRecords();
+            let sumSales = 0, sumProfit = 0, sumDebts = 0;
+
+            records.forEach(r => {
+                sumSales += Number(r.total) || 0;
+                sumProfit += Number(r.profit) || 0;
+                if (r.status === 'debt') sumDebts += Number(r.total) || 0;
+            });
+
+            document.getElementById('sumSales').innerText = sumSales.toLocaleString('en-US');
+            document.getElementById('sumProfit').innerText = sumProfit.toLocaleString('en-US');
+            document.getElementById('sumDebts').innerText = sumDebts.toLocaleString('en-US');
+
+            const list = document.getElementById('recordsList');
+            if (records.length === 0) {
+                list.innerHTML = `<div class="text-center text-xs text-slate-500 py-6 border border-dashed border-slate-800 rounded-xl">لا توجد عمليات محفوظة بعد. اضغط على «حفظ العملية» للبدء.</div>`;
+                return;
+            }
+
+            list.innerHTML = records.map(r => `
+                <div class="bg-slate-950 border ${r.status === 'debt' ? 'border-rose-500/40' : 'border-slate-800'} rounded-xl p-3 flex flex-col gap-2">
+                    <div class="flex items-start justify-between gap-2">
+                        <div>
+                            <div class="text-xs font-extrabold text-white">${r.customer} ${r.phone ? `<span class="text-[11px] font-normal text-slate-400">(${r.phone})</span>` : ''}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${r.service} • ${r.date}</div>
+                        </div>
+                        <div class="text-left">
+                            <div class="text-sm font-black text-white">${r.total} دج</div>
+                            <div class="text-[10px] font-bold text-emerald-400">ربح: +${r.profit} دج</div>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between pt-2 border-t border-slate-800/80 gap-2">
+                        <div class="flex items-center gap-1.5">
+                            <button onclick="toggleRecordStatus(${r.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold smooth ${r.status === 'paid' ? 'bg-emerald-500/15 text-emerald-400 border border-emerald-500/30' : 'bg-rose-500/20 text-rose-300 border border-rose-500/40'}">
+                                ${r.status === 'paid' ? '✅ تم الدفع' : '⏳ دين (اضغط للسداد)'}
+                            </button>
+                            ${r.receipt ? `<button onclick="viewReceipt(${r.id})" class="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-500/30">🖼️ الوصل</button>` : ''}
+                        </div>
+                        <button onclick="deleteRecord(${r.id})" class="text-[11px] text-slate-500 hover:text-rose-400 px-2 py-1 font-bold">حذف</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openPriceGuide() {
+            document.getElementById('priceGuideModal').classList.remove('hidden');
+        }
+        function closePriceGuide() {
+            document.getElementById('priceGuideModal').classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast');
+            toast.innerText = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('toast-show');
+            setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('toast-show');
+            }, 2300);
+        }
+
+        window.onload = function() {
+            calculate();
+            renderRecords();
+        };
+    </script>
+</body>
+</html>
